@@ -1,0 +1,30 @@
+name: update
+# Once a week: when Intel or AMD has newer microcode, put it in the list.
+on:
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker run --rm -v "$PWD:/w:ro" alpine:3 sh /w/update.sh > list.new
+      - name: commit
+        run: |
+          # a list that lost entries is a mistake, not an update
+          [ "$(wc -l < list.new)" -ge "$(wc -l < list)" ]
+          [ -z "$(awk 'NF != 4' list.new)" ]
+          mv list.new list
+          git diff --quiet -- list && exit 0
+          git diff --stat -- list
+          git config user.name 'Showta Ishizaki'
+          git config user.email zakinko@snowrabbit.org
+          git commit -m 'Update the list' -- list
+          git push

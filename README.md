@@ -27,8 +27,27 @@ and with an address after `-l` it takes the newest list from the web:
 
 The exit status is 4 when there is a newer one.
 
-How the initrd gets into the firmware is up to the firmware. On QTS it also has
-a checksum and a signature, which have to be made again.
+## Installing
+
+A CPU forgets the microcode when it restarts, so it has to be loaded at every
+boot. That is why it goes into the initrd, which is on the boot disk: Linux finds
+it there each time, and nothing has to be run again.
+
+On a TS-x53B or TS-x53Be, the app of
+[qnap-unofficial-fw](https://github.com/zakinko/qnap-unofficial-fw#installing)
+does all of it: it runs this script, puts the cpio into the firmware image and
+installs that. It also installs QTS 6.1 beta.
+
+There is no installer for other models. In the firmware of QTS the initrd is
+`initrd.boot`, with a checksum in `initrd.boot.cksum` and a signature in
+`initrd.boot.sign`. Both have to be made again, and only QNAP can sign for an
+unmodified QTS. A firmware update replaces the initrd, so the cpio has to be in
+the new one too.
+
+To see whether it worked, after the restart:
+
+	grep -m1 microcode /proc/cpuinfo
+	dmesg | grep microcode
 
 ## CPUs
 

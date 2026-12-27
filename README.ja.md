@@ -26,8 +26,26 @@ BIOS は書き換えません。ここのスクリプトは、Intel と AMD が�
 
 新しいものがあれば、終了ステータスは 4 です。
 
-initrd をファームウェアに入れる方法は、ファームウェアによって違います。QTS ではチェックサムと署名も
-付いているので、それも作り直す必要があります。
+## 入れ方
+
+CPU は、再起動すると読み込んだ microcode を忘れます。そのため、起動のたびに読み込む必要があります。
+initrd に入れるのはこのためです。initrd は起動ディスクにあるので、Linux が毎回そこから読み込み、
+何かを実行し直す必要はありません。
+
+TS-x53B と TS-x53Be では、
+[qnap-unofficial-fw](https://github.com/zakinko/qnap-unofficial-fw/blob/main/README.ja.md) のアプリが
+全部行います。このスクリプトを動かし、cpio をファームウェアのイメージに入れて、インストールします。
+QTS 6.1 のベータも一緒に入ります。
+
+ほかの機種用のインストーラーはありません。QTS のファームウェアでは、initrd は `initrd.boot` です。
+チェックサムが `initrd.boot.cksum`、署名が `initrd.boot.sign` にあり、どちらも作り直す必要があります。
+改造していない QTS が受け付ける署名は、QNAP にしか作れません。ファームウェアを更新すると initrd も
+入れ替わるので、新しい方にも cpio を入れる必要があります。
+
+入ったかどうかは、再起動した後に次のコマンドで分かります。
+
+	grep -m1 microcode /proc/cpuinfo
+	dmesg | grep microcode
 
 ## CPU
 
